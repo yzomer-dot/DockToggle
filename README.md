@@ -30,3 +30,4 @@ when it has no open windows (for example Finder), so the Dock can still open a n
 A `CGEventTap` sees each left click before the Dock does. The Accessibility API checks which
 Dock item is under the pointer (`AXApplicationDockItem`). If that item is the frontmost app,
 the click is swallowed and the app is hidden or minimized. Every other click is passed through.
+# DockToggle
