@@ -1,6 +1,6 @@
 # DockToggle
 
-Windows-taskbar behaviour for the macOS Dock: clicking the Dock icon of the app that is
+Windows taskbar behaviour for the macOS Dock: clicking the Dock icon of the app that is
 already in front hides it (or minimizes its windows). Clicking again brings it back.
 
 ## Build & install
