@@ -273,6 +273,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(login)
 
         menu.addItem(.separator())
+        let uninstall = NSMenuItem(title: "Uninstall DockToggle…", action: #selector(uninstall), keyEquivalent: "")
+        uninstall.target = self
+        menu.addItem(uninstall)
         let quit = NSMenuItem(title: "Quit DockToggle", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
     }
@@ -305,6 +308,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func openAccessibility() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+    }
+
+    @objc private func uninstall() {
+        let alert = NSAlert()
+        alert.messageText = "Uninstall DockToggle?"
+        alert.informativeText = "This will remove the Accessibility permission, disable Launch at Login, and move DockToggle to the Trash."
+        alert.addButton(withTitle: "Uninstall")
+        alert.addButton(withTitle: "Cancel")
+        alert.alertStyle = .warning
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        // Remove from Login Items
+        try? SMAppService.mainApp.unregister()
+
+        // Revoke Accessibility permission
+        Process.launchedProcess(launchPath: "/usr/bin/tccutil",
+                                arguments: ["reset", "Accessibility", "com.yaki.docktoggle"])
+
+        // Move app bundle to Trash, then quit
+        let appURL = Bundle.main.bundleURL
+        NSWorkspace.shared.recycle([appURL]) { _, _ in
+            NSApplication.shared.terminate(nil)
+        }
     }
 }
 

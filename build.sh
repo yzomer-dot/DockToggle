@@ -6,7 +6,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 APP="$DIR/build/DockToggle.app"
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 echo "Compiling…"
 swiftc "$DIR/main.swift" \
@@ -27,10 +27,16 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>CFBundleShortVersionString</key><string>1.0</string>
     <key>CFBundleVersion</key><string>1</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>LSUIElement</key><true/>
 </dict>
 </plist>
 EOF
+
+# Embed icon
+if [[ -f "$DIR/AppIcon.icns" ]]; then
+    cp "$DIR/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+fi
 
 xattr -cr "$APP"
 codesign --force --sign - --identifier com.yaki.docktoggle "$APP"
